@@ -1,0 +1,14 @@
+
+# secrets
+.env
+# python
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+# mongo data and logs (never commit these)
+mongo-cluster/
+*.log
+# editor / OS
+.vscode/
+.DS_Store
