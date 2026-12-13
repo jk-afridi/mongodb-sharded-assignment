@@ -34,7 +34,7 @@ start_mongos() {
 
 wait_primary() {
   for _ in $(seq 1 60); do
-    [ "$(mongosh --port "$1" --quiet --eval 'db.hello().isWritablePrimary' 2>/dev/null)" = "true" ] && return 0
+    [ "$(mongosh --port "$1" --quiet --eval 'Boolean(db.hello().primary)' 2>/dev/null)" = "true" ] && return 0
     sleep 1
   done
   echo "ERROR: port $1 never became PRIMARY (check $BASE/logs)"; return 1
