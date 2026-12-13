@@ -1,0 +1,59 @@
+# MongoDB Sharded Cluster + Full-Stack CRUD App
+
+Assignment 3: a self-managed MongoDB sharded cluster on a single Ubuntu machine, a FastAPI REST
+backend that talks to it through `mongos`, and a plain HTML/CSS/JavaScript frontend that performs
+Create, Read, Update and Delete on a `students` collection.
+
+> The cluster is an **unsecured lab setup** bound to `localhost`. Do not expose it to a network.
+
+## Architecture
+
+```
+Browser (frontend, :5500)
+      |  HTTP / JSON
+      v
+FastAPI backend (:8000)
+      |  MongoDB driver (Motor)
+      v
+mongos router (:27017)  ----reads metadata---->  Config servers  cfgRS  (:27019, :27020, :27021)
+      |
+      +--> shard1RS (:27018)
+      +--> shard2RS (:27022)
+```
+
+| Component | Replica set | Port |
+|---|---|---|
+| Config server 1 | `cfgRS` | 27019 |
+| Config server 2 | `cfgRS` | 27020 |
+| Config server 3 | `cfgRS` | 27021 |
+| Shard 1 (1 member) | `shard1RS` | 27018 |
+| Shard 2 (1 member) | `shard2RS` | 27022 |
+| `mongos` router | none | 27017 |
+| FastAPI backend | none | 8000 |
+| Frontend (static server) | none | 5500 |
+
+`UniversityDB.students` is sharded on a **hashed `studentId`**. 1,000 sample students are split
+roughly evenly across the two shards (520 / 480 in the recorded run).
+
+## Repository layout
+
+```
+cluster/    start, stop and one-time init scripts, plus seed-students.js
+backend/    FastAPI application (see backend/README.md)
+frontend/   static web UI (see frontend/README.md)
+report/     screenshots used in the written report
+```
+
+## Quick start (Ubuntu 22.04 / 24.04)
+
+1. **Install MongoDB 8.0** (`mongod`, `mongos`, `mongosh`) from MongoDB's official apt repository,
+   then disable the default service so it does not take port 27017:
+   `sudo systemctl disable --now mongod`
+2. **Build the cluster (once):** `cluster/init-cluster.sh`
+3. **Shard the collection and load data (once):**
+   `mongosh --port 27017 --quiet --file cluster/seed-students.js`
+4. **Start the backend:** follow `backend/README.md`
+5. **Start the frontend:** follow `frontend/README.md`, then open <http://localhost:5500>
+
+Every later session only needs `cluster/start-cluster.sh`, the backend and the frontend.
+Full details are in [cluster/README.md](cluster/README.md).
