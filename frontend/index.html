@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>University Students</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="app-header">
+    <div>
+      <h1>University Students</h1>
+      <p class="subtitle">MongoDB sharded cluster &middot; FastAPI &middot; CRUD demo</p>
+    </div>
+    <div id="api-status" class="badge badge-unknown" role="status" aria-live="polite">Checking API&hellip;</div>
+  </header>
+
+  <main>
+    <div id="message" class="message" role="status" aria-live="polite" hidden>
+      <span id="message-text"></span>
+      <button type="button" id="message-close" class="message-close" aria-label="Dismiss message">&times;</button>
+    </div>
+
+    <section class="toolbar" aria-label="Search and filters">
+      <div class="field">
+        <label for="search">Search by name</label>
+        <input id="search" type="search" placeholder="e.g. Student 10" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="filter-dept">Department</label>
+        <select id="filter-dept">
+          <option value="">All departments</option>
+          <option value="CS">CS</option>
+          <option value="SE">SE</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="page-size">Rows per page</label>
+        <select id="page-size">
+          <option value="10">10</option>
+          <option value="20">20</option>
+          <option value="50">50</option>
+        </select>
+      </div>
+      <form id="lookup-form" class="field" novalidate>
+        <label for="lookup-id">Find by student ID</label>
+        <div class="inline">
+          <input id="lookup-id" type="number" min="1" step="1" inputmode="numeric" placeholder="e.g. 42">
+          <button type="submit" class="btn">View</button>
+        </div>
+      </form>
+      <div class="toolbar-actions">
+        <button type="button" id="refresh-btn" class="btn">Refresh</button>
+        <button type="button" id="add-btn" class="btn btn-primary">Add student</button>
+      </div>
+    </section>
+
+    <section class="card" aria-label="Student list">
+      <div id="loading" class="loading" role="status" hidden>
+        <span class="spinner" aria-hidden="true"></span> Loading&hellip;
+      </div>
+      <div class="table-wrap" id="table-wrap">
+        <table>
+          <caption class="sr-only">List of students</caption>
+          <thead>
+            <tr>
+              <th scope="col">Student ID</th>
+              <th scope="col">Name</th>
+              <th scope="col">Department</th>
+              <th scope="col">Semester</th>
+              <th scope="col">Email</th>
+              <th scope="col">CGPA</th>
+              <th scope="col">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="students-body"></tbody>
+        </table>
+      </div>
+      <nav class="pagination" aria-label="Pagination">
+        <button type="button" id="prev-btn" class="btn">Previous</button>
+        <span id="page-info">Page 1 of 1</span>
+        <button type="button" id="next-btn" class="btn">Next</button>
+      </nav>
+    </section>
+  </main>
+
+  <!-- Add / Edit form -->
+  <dialog id="form-dialog" aria-labelledby="form-title">
+    <form id="student-form" novalidate>
+      <h2 id="form-title">Add student</h2>
+      <div id="form-error" class="form-error" role="alert" hidden></div>
+
+      <div class="field">
+        <label for="f-studentId">Student ID</label>
+        <input id="f-studentId" name="studentId" type="number" min="1" step="1" inputmode="numeric" aria-required="true" aria-describedby="err-studentId">
+        <p class="field-error" id="err-studentId"></p>
+      </div>
+      <div class="field">
+        <label for="f-name">Full name</label>
+        <input id="f-name" name="name" type="text" autocomplete="off" aria-required="true" aria-describedby="err-name">
+        <p class="field-error" id="err-name"></p>
+      </div>
+      <div class="field">
+        <label for="f-department">Department</label>
+        <input id="f-department" name="department" type="text" list="dept-list" autocomplete="off" aria-required="true" aria-describedby="err-department">
+        <datalist id="dept-list"><option value="CS"><option value="SE"></datalist>
+        <p class="field-error" id="err-department"></p>
+      </div>
+      <div class="field">
+        <label for="f-semester">Semester (1&ndash;8)</label>
+        <input id="f-semester" name="semester" type="number" min="1" max="8" step="1" inputmode="numeric" aria-required="true" aria-describedby="err-semester">
+        <p class="field-error" id="err-semester"></p>
+      </div>
+      <div class="field">
+        <label for="f-email">Email</label>
+        <input id="f-email" name="email" type="email" autocomplete="off" aria-required="true" aria-describedby="err-email">
+        <p class="field-error" id="err-email"></p>
+      </div>
+      <div class="field">
+        <label for="f-cgpa">CGPA (0.00&ndash;4.00)</label>
+        <input id="f-cgpa" name="cgpa" type="number" min="0" max="4" step="0.01" inputmode="decimal" aria-required="true" aria-describedby="err-cgpa">
+        <p class="field-error" id="err-cgpa"></p>
+      </div>
+
+      <div class="dialog-actions">
+        <button type="button" id="form-cancel" class="btn">Cancel</button>
+        <button type="submit" id="form-submit" class="btn btn-primary">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Student details -->
+  <dialog id="details-dialog" aria-labelledby="details-title">
+    <h2 id="details-title">Student details</h2>
+    <dl id="details-list" class="details"></dl>
+    <div class="dialog-actions">
+      <button type="button" id="details-close" class="btn btn-primary">Close</button>
+    </div>
+  </dialog>
+
+  <!-- Delete confirmation -->
+  <dialog id="confirm-dialog" aria-labelledby="confirm-title">
+    <h2 id="confirm-title">Delete student?</h2>
+    <p id="confirm-text"></p>
+    <div class="dialog-actions">
+      <button type="button" id="confirm-cancel" class="btn">Cancel</button>
+      <button type="button" id="confirm-delete" class="btn btn-danger">Delete</button>
+    </div>
+  </dialog>
+
+  <script src="app.js"></script>
+</body>
+</html>
