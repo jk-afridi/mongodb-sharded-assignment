@@ -71,3 +71,19 @@ one described above. The deployed copy shows the same backend and frontend worki
 - Vercel environment variables: `MONGODB_URI` (Atlas connection string, kept only in Vercel),
   `DATABASE_NAME=UniversityDB`, `COLLECTION_NAME=students`, `SERVER_SELECTION_TIMEOUT_MS=8000`.
 - `cluster/seed-atlas.js` loads the 1,000 students into Atlas and adds a unique index on `studentId`.
+
+## Running in GitHub Codespaces (online demo of the sharded cluster)
+
+The repository includes a dev container, so a Codespace builds a cloud Ubuntu 24.04 machine with
+MongoDB 8.0, mongosh and the backend's packages, then starts the **same self-managed sharded
+cluster** (3 config servers, 2 shards, mongos) with `cluster/codespace-up.sh`.
+
+1. On GitHub: **Code → Codespaces → Create codespace on main**. The first build takes a few minutes.
+2. When the terminal prints `Ready`, open the **PORTS** tab and click the address for port **8000**.
+   In a Codespace the backend also serves the frontend (`SERVE_FRONTEND=1`), so one port is enough.
+3. All the usual commands work in the Codespace terminal (`mongosh --port 27017`, `sh.status()`,
+   `cluster/stop-cluster.sh`, ...). `cluster/codespace-down.sh` stops everything; `cluster/codespace-up.sh`
+   starts it again.
+
+Port 8000 is **private** by default (only the Codespace owner, signed in to GitHub, can open it).
+MongoDB's ports are never forwarded. Stop the Codespace after the demo to save free hours.

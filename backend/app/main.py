@@ -59,3 +59,14 @@ async def unexpected_handler(request: Request, exc: Exception):
 
 
 app.include_router(router)
+
+
+# Optional: serve the frontend from this same server (used in GitHub Codespaces, where
+# only one port is forwarded). Mounted last, so /api, /docs and /openapi.json win.
+if os.getenv("SERVE_FRONTEND") == "1":
+    from pathlib import Path
+
+    from fastapi.staticfiles import StaticFiles
+
+    frontend_dir = Path(__file__).resolve().parents[2] / "frontend"
+    app.mount("/", StaticFiles(directory=frontend_dir, html=True), name="frontend")

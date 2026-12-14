@@ -1,0 +1,12 @@
+{
+  "name": "MongoDB sharded cluster demo",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu-24.04",
+  "hostRequirements": { "cpus": 2, "memory": "8gb" },
+  "postCreateCommand": "bash .devcontainer/setup.sh",
+  "postStartCommand": "bash cluster/codespace-up.sh",
+  "forwardPorts": [8000],
+  "portsAttributes": {
+    "8000": { "label": "Student app (frontend + API)", "onAutoForward": "openBrowser" }
+  },
+  "otherPortsAttributes": { "onAutoForward": "ignore" }
+}
