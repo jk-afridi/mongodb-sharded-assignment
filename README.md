@@ -57,3 +57,17 @@ report/     screenshots used in the written report
 
 Every later session only needs `cluster/start-cluster.sh`, the backend and the frontend.
 Full details are in [cluster/README.md](cluster/README.md).
+
+## Deployed version (Vercel + MongoDB Atlas)
+
+A hosted copy of the application runs on Vercel, with its data in a MongoDB Atlas free-tier
+database. **The Atlas free tier is not sharded**: the self-managed sharded cluster is the local
+one described above. The deployed copy shows the same backend and frontend working online.
+
+- `api/index.py` exposes the FastAPI app as a Vercel serverless function; `vercel.json` serves
+  `frontend/` as the site and routes `/api/*`, `/docs` and `/openapi.json` to the function.
+- `requirements.txt` (repository root) lists the function's dependencies.
+- The frontend calls `http://localhost:8000/api` when opened from localhost, and `/api` otherwise.
+- Vercel environment variables: `MONGODB_URI` (Atlas connection string, kept only in Vercel),
+  `DATABASE_NAME=UniversityDB`, `COLLECTION_NAME=students`, `SERVER_SELECTION_TIMEOUT_MS=8000`.
+- `cluster/seed-atlas.js` loads the 1,000 students into Atlas and adds a unique index on `studentId`.

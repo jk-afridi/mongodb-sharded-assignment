@@ -1,0 +1,9 @@
+# Dependencies for the Vercel deployment (api/index.py). Local development uses backend/requirements.txt.
+fastapi==0.168.0
+starlette==1.10.0
+motor==3.7.1
+pymongo==4.20.3
+dnspython==2.9.2
+pydantic==2.14.4
+email-validator==2.4.0
+python-dotenv==1.2.4

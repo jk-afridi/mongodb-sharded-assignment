@@ -12,3 +12,5 @@ mongo-cluster/
 # editor / OS
 .vscode/
 .DS_Store
+# vercel
+.vercel/

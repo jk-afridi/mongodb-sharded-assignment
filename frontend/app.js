@@ -1,7 +1,7 @@
 "use strict";
 
-// Base URL of the FastAPI backend. Change this if the backend runs elsewhere.
-const API_BASE = "http://localhost:8000/api";
+// Local: the API runs on port 8000. Deployed: the API is served from the same site under /api.
+const API_BASE = ["localhost", "127.0.0.1"].includes(location.hostname) ? "http://localhost:8000/api" : "/api";
 
 const $ = (id) => document.getElementById(id);
 
