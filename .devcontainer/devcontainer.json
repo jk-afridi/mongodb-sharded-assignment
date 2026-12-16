@@ -1,12 +1,27 @@
 {
   "name": "MongoDB sharded cluster demo",
   "image": "mcr.microsoft.com/devcontainers/base:ubuntu-24.04",
-  "hostRequirements": { "cpus": 2, "memory": "8gb" },
-  "postCreateCommand": "bash .devcontainer/setup.sh",
-  "postStartCommand": "bash cluster/codespace-up.sh",
-  "forwardPorts": [8000],
-  "portsAttributes": {
-    "8000": { "label": "Student app (frontend + API)", "onAutoForward": "openBrowser" }
+  "hostRequirements": {
+    "cpus": 2,
+    "memory": "8gb"
   },
-  "otherPortsAttributes": { "onAutoForward": "ignore" }
+  "postCreateCommand": "bash .devcontainer/setup.sh",
+  "postStartCommand": "bash cluster/codespace-up.sh; bash foodwaste/scripts/start.sh",
+  "forwardPorts": [
+    8000,
+    8001
+  ],
+  "portsAttributes": {
+    "8000": {
+      "label": "Student app (frontend + API)",
+      "onAutoForward": "openBrowser"
+    },
+    "8001": {
+      "label": "Food Waste platform",
+      "onAutoForward": "openBrowser"
+    }
+  },
+  "otherPortsAttributes": {
+    "onAutoForward": "ignore"
+  }
 }

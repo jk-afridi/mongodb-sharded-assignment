@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SurplusShare · Food Waste Reduction Platform</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <div class="logo" aria-hidden="true">♻</div>
+    <div>
+      <h1>SurplusShare</h1>
+      <p>Connecting restaurants and stores with people who can collect surplus food</p>
+    </div>
+  </div>
+  <div class="account" id="account"></div>
+</header>
+
+<nav class="tabs" id="tabs" role="tablist"></nav>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<main>
+  <!-- Browse -->
+  <section id="view-browse" class="view">
+    <div class="panel filters">
+      <label>Search<input id="f-q" type="search" placeholder="e.g. biryani, bread"></label>
+      <label>City<select id="f-city"><option value="">All cities</option></select></label>
+      <label>Food type<select id="f-type"><option value="">All types</option></select></label>
+      <label>Status
+        <select id="f-status">
+          <option value="available">Available</option><option value="claimed">Claimed</option>
+          <option value="picked_up">Picked up</option><option value="expired">Expired</option>
+          <option value="all">All</option>
+        </select>
+      </label>
+      <button class="btn primary" id="btn-post" hidden>+ Post surplus food</button>
+    </div>
+    <p class="muted" id="list-summary"></p>
+    <div class="grid" id="cards"></div>
+    <div class="pager"><button class="btn" id="prev">‹ Previous</button><span id="pageinfo"></span><button class="btn" id="next">Next ›</button></div>
+  </section>
+
+  <!-- Map -->
+  <section id="view-map" class="view" hidden>
+    <p class="muted">Available food near you. Click a marker for details.</p>
+    <div id="map"></div>
+  </section>
+
+  <!-- Mine (donor) / claims (receiver) -->
+  <section id="view-mine" class="view" hidden>
+    <div class="row"><h2 id="mine-title">My listings</h2><button class="btn primary" id="btn-post2" hidden>+ Post surplus food</button></div>
+    <div class="grid" id="mine-cards"></div>
+  </section>
+
+  <!-- Dashboard -->
+  <section id="view-dashboard" class="view" hidden>
+    <div class="tiles" id="tiles"></div>
+    <div class="cols">
+      <div class="panel"><h3>Listings by food type</h3><div id="bars-type"></div></div>
+      <div class="panel"><h3>Listings by city</h3><div id="bars-city"></div></div>
+      <div class="panel"><h3>Top donors (pickups completed)</h3><div id="bars-donors"></div></div>
+    </div>
+  </section>
+
+  <!-- Admin -->
+  <section id="view-admin" class="view" hidden>
+    <h2>Users</h2>
+    <div class="panel tablewrap"><table><thead><tr><th>Name</th><th>Email</th><th>Organization</th><th>City</th><th>Role</th><th>Active</th></tr></thead><tbody id="users"></tbody></table></div>
+  </section>
+
+  <!-- Cluster -->
+  <section id="view-cluster" class="view" hidden>
+    <div class="row">
+      <h2>MongoDB cluster: sharding and replication</h2>
+      <label class="inline"><input type="checkbox" id="auto"> Auto-refresh every 3 s</label>
+    </div>
+    <p class="muted">Live from the self-managed cluster. The app connects only to <b>mongos</b>, which routes each request to the right shard.</p>
+    <div class="cols" id="sets"></div>
+    <h3>Sharded collections</h3>
+    <div class="panel tablewrap"><table><thead><tr><th>Collection</th><th>Shard key</th><th>Documents per shard</th><th>Chunks per shard</th></tr></thead><tbody id="colls"></tbody></table></div>
+  </section>
+</main>
+
+<!-- Login / register -->
+<dialog id="dlg-auth">
+  <form method="dialog" id="form-auth" novalidate>
+    <h2 id="auth-title">Log in</h2>
+    <div id="reg-fields" hidden>
+      <label>Name<input name="name"><small class="err" data-for="name"></small></label>
+      <label>I am a
+        <select name="role"><option value="donor">Donor (restaurant / grocery store)</option><option value="receiver">Receiver (NGO / individual)</option></select>
+      </label>
+      <label>Organization<input name="organization" placeholder="optional"><small class="err" data-for="organization"></small></label>
+      <label>City<select name="city"></select></label>
+    </div>
+    <label>Email<input name="email" type="email" autocomplete="username"><small class="err" data-for="email"></small></label>
+    <label>Password<input name="password" type="password" autocomplete="current-password"><small class="err" data-for="password"></small></label>
+    <p class="err" id="auth-error"></p>
+    <div class="actions">
+      <button type="button" class="btn link" id="auth-switch">Create an account</button>
+      <button type="button" class="btn" value="cancel" data-close>Cancel</button>
+      <button type="submit" class="btn primary" id="auth-submit">Log in</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Post / edit listing -->
+<dialog id="dlg-listing">
+  <form method="dialog" id="form-listing" novalidate>
+    <h2 id="listing-title">Post surplus food</h2>
+    <label>Title<input name="title" placeholder="e.g. 40 chicken biryani boxes"><small class="err" data-for="title"></small></label>
+    <div class="two">
+      <label>Food type<select name="foodType"></select></label>
+      <label>Quantity
+        <span class="qty"><input name="quantity" type="number" min="0" step="0.5"><select name="unit"></select></span>
+        <small class="err" data-for="quantity"></small>
+      </label>
+    </div>
+    <div class="two">
+      <label>City<select name="city"></select></label>
+      <label>Available until<input name="expiresAt" type="datetime-local"><small class="err" data-for="expiresAt"></small></label>
+    </div>
+    <label>Pickup address<input name="address" placeholder="Shop / street / sector"><small class="err" data-for="address"></small></label>
+    <label>Notes<textarea name="description" rows="2" placeholder="Packaging, allergens, pickup instructions (optional)"></textarea><small class="err" data-for="description"></small></label>
+    <p class="err" id="listing-error"></p>
+    <div class="actions">
+      <button type="button" class="btn" data-close>Cancel</button>
+      <button type="submit" class="btn primary">Save</button>
+    </div>
+  </form>
+</dialog>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script src="app.js"></script>
+</body>
+</html>

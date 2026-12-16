@@ -11,8 +11,9 @@ is_up() { mongosh --port "$1" --quiet --eval 'db.adminCommand("ping").ok' >/dev/
 start_mongod() {
   local name=$1 role=$2 rs=$3 port=$4
   if is_up "$port"; then echo "  $name (port $port) already running"; return; fi
+  mkdir -p "$BASE/$name"
   mongod --"$role" --replSet "$rs" --port "$port" --dbpath "$BASE/$name" \
-    --bind_ip localhost --fork --logpath "$BASE/logs/$name.log" >/dev/null \
+    --bind_ip localhost --fork --logpath "$BASE/logs/$name.log" --wiredTigerCacheSizeGB 0.25 >/dev/null \
     && echo "  started $name (port $port)"
 }
 
@@ -23,6 +24,9 @@ start_data_nodes() {
   start_mongod cfg3   configsvr cfgRS    27021
   start_mongod shard1 shardsvr  shard1RS 27018
   start_mongod shard2 shardsvr  shard2RS 27022
+  # extra shard1RS members (only if foodwaste/scripts/add-replicas.sh created them)
+  if [ -d "$BASE/shard1b" ]; then start_mongod shard1b shardsvr shard1RS 27028; fi
+  if [ -d "$BASE/shard1c" ]; then start_mongod shard1c shardsvr shard1RS 27029; fi
 }
 
 start_mongos() {
